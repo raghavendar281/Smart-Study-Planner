@@ -1,0 +1,189 @@
+#include <iostream>
+#include <vector>
+#include <iomanip>
+using namespace std;
+
+struct Subject {
+    string name;
+    int daysLeft;
+    int difficulty;
+    int chapters;
+    int chaptersRemaining;
+};
+
+double calculateStudyPriority(Subject s, int currentDay) {
+    int daysRemaining = s.daysLeft - currentDay + 1;
+
+    if (daysRemaining <= 0) {
+        daysRemaining = 1;
+    }
+
+    double urgencyScore = 20.0 / daysRemaining;
+    double priority = (s.difficulty * 2) + (s.chaptersRemaining * 3) + urgencyScore;
+
+    return priority;
+}
+
+double calculateRevisionPriority(Subject s, int currentDay) {
+    int daysRemaining = s.daysLeft - currentDay + 1;
+
+    if (daysRemaining <= 0) {
+        daysRemaining = 1;
+    }
+
+    double urgencyScore = 30.0 / daysRemaining;
+    double priority = (s.difficulty * 2) + urgencyScore;
+
+    return priority;
+}
+
+int findBestSubjectToStudy(vector<Subject>& subjects, int currentDay) {
+    int bestIndex = -1;
+    double highestPriority = -1;
+
+    for (int i = 0; i < subjects.size(); i++) {
+        if (subjects[i].chaptersRemaining > 0 && currentDay <= subjects[i].daysLeft) {
+            double priority = calculateStudyPriority(subjects[i], currentDay);
+
+            if (priority > highestPriority) {
+                highestPriority = priority;
+                bestIndex = i;
+            }
+        }
+    }
+
+    return bestIndex;
+}
+
+int findBestSubjectToRevise(vector<Subject>& subjects, int currentDay) {
+    int bestIndex = -1;
+    double highestPriority = -1;
+
+    for (int i = 0; i < subjects.size(); i++) {
+        if (subjects[i].chaptersRemaining == 0 && currentDay <= subjects[i].daysLeft) {
+            double priority = calculateRevisionPriority(subjects[i], currentDay);
+
+            if (priority > highestPriority) {
+                highestPriority = priority;
+                bestIndex = i;
+            }
+        }
+    }
+
+    return bestIndex;
+}
+
+int main() {
+    int n, hoursPerDay;
+    int maxDays = 0;
+
+    cout << "=========================================\n";
+    cout << "       SMART STUDY PLANNER SYSTEM        \n";
+    cout << "        Using Greedy Algorithm           \n";
+    cout << "=========================================\n\n";
+
+    cout << "Enter number of subjects: ";
+    cin >> n;
+
+    cout << "Enter study hours available per day: ";
+    cin >> hoursPerDay;
+
+    vector<Subject> subjects(n);
+
+    for (int i = 0; i < n; i++) {
+        cout << "\nEnter details for subject " << i + 1 << ":\n";
+
+        cout << "Subject name: ";
+        cin >> subjects[i].name;
+
+        cout << "Days left for exam: ";
+        cin >> subjects[i].daysLeft;
+
+        cout << "Difficulty level (1 to 10): ";
+        cin >> subjects[i].difficulty;
+
+        cout << "Number of chapters: ";
+        cin >> subjects[i].chapters;
+
+        subjects[i].chaptersRemaining = subjects[i].chapters;
+
+        if (subjects[i].daysLeft > maxDays) {
+            maxDays = subjects[i].daysLeft;
+        }
+    }
+
+    cout << "\n\n=========================================\n";
+    cout << "             SUBJECT DETAILS             \n";
+    cout << "=========================================\n";
+
+    cout << left << setw(15) << "Subject"
+         << setw(12) << "Days Left"
+         << setw(12) << "Difficulty"
+         << setw(12) << "Chapters" << endl;
+
+    cout << "---------------------------------------------------\n";
+
+    for (int i = 0; i < n; i++) {
+        cout << left << setw(15) << subjects[i].name
+             << setw(12) << subjects[i].daysLeft
+             << setw(12) << subjects[i].difficulty
+             << setw(12) << subjects[i].chapters << endl;
+    }
+
+    cout << "\n\n=========================================\n";
+    cout << "          DAY-WISE STUDY SCHEDULE         \n";
+    cout << "=========================================\n";
+
+    for (int day = 1; day <= maxDays; day++) {
+        cout << "\nDay " << day << " Study Plan:\n";
+
+        for (int hour = 1; hour <= hoursPerDay; hour++) {
+            int studySubject = findBestSubjectToStudy(subjects, day);
+
+            if (studySubject != -1) {
+                cout << "Hour " << hour << ": Study " << subjects[studySubject].name
+                     << " - Complete 1 chapter/session\n";
+
+                subjects[studySubject].chaptersRemaining--;
+            } else {
+                int revisionSubject = findBestSubjectToRevise(subjects, day);
+
+                if (revisionSubject != -1) {
+                    cout << "Hour " << hour << ": Revise " << subjects[revisionSubject].name
+                         << " because the exam is coming soon and chapters are completed\n";
+                } else {
+                    cout << "Hour " << hour << ": Rest / Free Time\n";
+                }
+            }
+        }
+    }
+
+    cout << "\n\n=========================================\n";
+    cout << "             FINAL STATUS                 \n";
+    cout << "=========================================\n";
+
+    for (int i = 0; i < n; i++) {
+        cout << subjects[i].name << ": ";
+
+        if (subjects[i].chaptersRemaining == 0) {
+            cout << "All chapters completed.\n";
+        } else {
+            cout << subjects[i].chaptersRemaining << " chapters remaining.\n";
+        }
+    }
+
+    cout << "\nAlgorithm Used: Greedy Algorithm\n";
+    cout << "Logic: For every study hour, the program chooses the best immediate option.\n";
+    cout << "First, it selects the subject with the highest study priority.\n";
+    cout << "If all chapters are completed, it suggests revision based on exam urgency and difficulty.\n";
+
+    cout << "\nStudy Priority Formula:\n";
+    cout << "Priority = (Difficulty * 2) + (Chapters Remaining * 3) + Urgency Score\n";
+
+    cout << "\nRevision Priority Formula:\n";
+    cout << "Revision Priority = (Difficulty * 2) + Urgency Score\n";
+
+    cout << "\nProgram completed successfully!\n";
+
+    return 0;
+}
